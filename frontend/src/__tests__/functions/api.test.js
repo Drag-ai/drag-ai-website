@@ -16,10 +16,28 @@ const jsonRequest = (path, body) => sameOriginRequest(path, {
   body: JSON.stringify(body),
 });
 
+// A SQL-aware D1 mock: voice-demo-call.js and voice-demo-call-control.js each run several
+// distinct queries per request, and a single fixed response shape for every `.first()` call
+// does not reflect any of them correctly (e.g. a truthy do-not-call lookup would itself block
+// the call). Dispatching on the query text keeps each call site's mocked result faithful to
+// what that specific statement means, without touching production code.
+const createDemoDb = () => ({
+  prepare: (sql) => ({
+    bind: (...args) => ({
+      run: async () => ({ success: true }),
+      first: async () => {
+        if (sql.includes("outcome = 'do_not_call'")) return null;
+        if (sql.includes('voice_demo_call_lock')) return { session_id: args[0] };
+        if (sql.includes('voice_demo_call_usage')) return { calls: 1 };
+        if (sql.includes('SELECT destination FROM voice_demo_calls')) return { destination: '+15550102001' };
+        return null;
+      },
+    }),
+  }),
+});
+
 const twilioEnv = () => ({
-  DEMO_DB: {
-    prepare: () => ({ bind: () => ({ first: async () => ({ calls: 1 }) }) }),
-  },
+  DEMO_DB: createDemoDb(),
   OPENAI_API_KEY: 'local-test-key',
   TWILIO_ACCOUNT_SID: `AC${'a'.repeat(32)}`,
   TWILIO_AUTH_TOKEN: 'local-test-token',
@@ -101,7 +119,9 @@ describe('Cloudflare Pages API handlers with safe local mocks', () => {
       { status: 201, headers: { 'Content-Type': 'application/json' } },
     ));
     const response = await postVoiceCall({
-      request: jsonRequest('/api/voice-demo-call', { accessCode: 'local-demo-code' }),
+      request: jsonRequest('/api/voice-demo-call', {
+        accessCode: 'local-demo-code', toNumber: '+15550123456', consentConfirmed: true,
+      }),
       env: twilioEnv(),
     });
 
@@ -114,7 +134,9 @@ describe('Cloudflare Pages API handlers with safe local mocks', () => {
   test('voice call request returns a safe error when the mocked provider rejects it', async () => {
     const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(new Response('{}', { status: 500 }));
     const response = await postVoiceCall({
-      request: jsonRequest('/api/voice-demo-call', { accessCode: 'local-demo-code' }),
+      request: jsonRequest('/api/voice-demo-call', {
+        accessCode: 'local-demo-code', toNumber: '+15550123456', consentConfirmed: true,
+      }),
       env: twilioEnv(),
     });
 
@@ -132,7 +154,10 @@ describe('Cloudflare Pages API handlers with safe local mocks', () => {
       .mockResolvedValueOnce(new Response('{}', { status: 200 }));
     const response = await postVoiceControl({
       request: jsonRequest('/api/voice-demo-call-control', {
-        action: 'end', accessCode: 'local-demo-code', callSid: fakeCallSid,
+        action: 'end',
+        accessCode: 'local-demo-code',
+        callSid: fakeCallSid,
+        sessionId: '11111111-1111-1111-1111-111111111111',
       }),
       env: twilioEnv(),
     });
