@@ -51,13 +51,28 @@ const signatureFor = async (url, parameters, authToken) => {
   return btoa(String.fromCharCode(...digest));
 };
 
+// Every Twilio webhook this app registers is built with a forced https/wss scheme (see
+// `voice-demo-call.js`'s and `twilio-voice.js`'s `url.protocol = 'https:'`/`'wss:'`), so Twilio
+// always signs the https/wss form of the URL. A reverse proxy or tunnel that terminates TLS at
+// its edge (e.g. a local Cloudflare Tunnel in front of `wrangler pages dev`) forwards the request
+// to this Function in plain HTTP, so `request.url` can report `http:`/`ws:` even though Twilio
+// signed `https:`/`wss:`. Rebuilding the verification URL with the scheme this app always expects
+// — rather than trusting any client-supplied forwarded-proto header — corrects that mismatch
+// without changing the hostname, path, or query string, and is a no-op when `request.url` is
+// already https/wss (e.g. in production, where Cloudflare Pages terminates TLS in front of the
+// Function).
 export async function verifyTwilioSignature(request, parameters, authToken) {
   const signature = request.headers.get('X-Twilio-Signature') || '';
   if (!signature || !authToken) return false;
 
-  const urls = [request.url];
+  const httpsUrl = new URL(request.url);
+  httpsUrl.protocol = 'https:';
+  const urls = [httpsUrl.toString()];
+
   if (request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
-    urls.push(request.url.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:'));
+    const wssUrl = new URL(httpsUrl);
+    wssUrl.protocol = 'wss:';
+    urls.push(wssUrl.toString());
   }
 
   for (const url of urls) {
