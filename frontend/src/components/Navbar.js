@@ -31,11 +31,11 @@ export const Navbar = () => {
       data-testid="site-nav"
     >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-16 items-center justify-between gap-x-6">
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center gap-2 group"
+            className="flex shrink-0 items-center gap-2 group"
             data-testid="nav-logo"
           >
             <Logo className="h-8 w-8 group-hover:scale-110 transition-transform" />
@@ -45,7 +45,7 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-4 min-[1280px]:flex 2xl:gap-6">
+          <div className="hidden shrink-0 items-center gap-4 min-[1280px]:flex">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
@@ -60,7 +60,7 @@ export const Navbar = () => {
           </div>
 
           {/* Desktop CTA */}
-          <div className="hidden min-[1280px]:block">
+          <div className="hidden shrink-0 min-[1280px]:block">
             <Link to={PRIMARY_CTA_HREF}>
               <Button
                 className="bg-[hsl(var(--accent-purple))] text-[hsl(var(--accent-purple-foreground))] shadow-sm hover:brightness-95"

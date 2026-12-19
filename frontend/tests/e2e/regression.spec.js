@@ -13,7 +13,7 @@ test('all configured prerender routes render at each supported layout width', as
   await withStableMotion(page);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  const widths = [360, 390, 768, 1024, 1440, 1920];
+  const widths = [360, 390, 768, 1024, 1280, 1440, 1536, 1920];
 
   for (const route of reactSnap.include) {
     await page.goto(route, { waitUntil: 'domcontentloaded' });
@@ -29,6 +29,39 @@ test('all configured prerender routes render at each supported layout width', as
     }
   }
   expect(errors, 'routes should not throw browser runtime errors').toEqual([]);
+});
+
+test('desktop header keeps a minimum gap between logo, nav links, and CTA across breakpoints', async ({ page }) => {
+  await withStableMotion(page);
+  await gotoApp(page, '/');
+
+  const MIN_GAP_PX = 24;
+  // 1279/1535/1536 bracket the min-[1280px] and 2xl (1536px) breakpoints where the header
+  // previously collapsed to near-zero spacing; the rest sample the wider desktop range.
+  const widths = [1280, 1366, 1440, 1535, 1536, 1600, 1920, 2560];
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    const metrics = await page.evaluate(() => {
+      const nav = document.querySelector('[data-testid="site-nav"]');
+      const logo = document.querySelector('[data-testid="nav-logo"]');
+      const links = nav.querySelectorAll('[data-testid^="nav-link-"]');
+      const cta = document.querySelector('[data-testid="nav-book-discovery-call"]');
+      const logoRect = logo.getBoundingClientRect();
+      const firstLink = links[0].getBoundingClientRect();
+      const lastLink = links[links.length - 1].getBoundingClientRect();
+      const ctaRect = cta.getBoundingClientRect();
+      return {
+        gapLogoToFirstLink: firstLink.left - logoRect.right,
+        gapLastLinkToCta: ctaRect.left - lastLink.right,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth,
+      };
+    });
+    expect(metrics.gapLogoToFirstLink, `logo-to-nav gap at ${width}px`).toBeGreaterThanOrEqual(MIN_GAP_PX);
+    expect(metrics.gapLastLinkToCta, `nav-to-CTA gap at ${width}px`).toBeGreaterThanOrEqual(MIN_GAP_PX);
+    expect(Math.max(metrics.documentWidth, metrics.bodyWidth), `header overflows at ${width}px`).toBeLessThanOrEqual(width + 1);
+  }
 });
 
 test('skip navigation and the mobile menu work with keyboard and pointer input', async ({ page }) => {
