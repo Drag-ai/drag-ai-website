@@ -57,7 +57,7 @@ Public contact email: info@drag-ai.com
 - Solutions: https://drag-ai.com/solutions
 - Industries overview: https://drag-ai.com/industries
 - How We Work: https://drag-ai.com/how-we-work
-- Case Studies: https://drag-ai.com/case-studies
+- Examples: https://drag-ai.com/case-studies
 - Resources: https://drag-ai.com/resources
 - About: https://drag-ai.com/about
 - Contact: https://drag-ai.com/contact

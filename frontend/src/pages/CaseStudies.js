@@ -51,13 +51,13 @@ const caseStudies = [
 
 export default function CaseStudies() {
   useSEO({
-    title: 'AI Automation Case Studies | Drag AI',
+    title: 'AI Automation Examples | Drag AI',
     description:
       'Representative AI automation engagements from Drag AI — agentic systems, RAG, document AI, and voice AI built for real business workflows.',
     canonical: '/case-studies',
     breadcrumbs: [
       { name: 'Home', path: '/' },
-      { name: 'Case Studies', path: '/case-studies' },
+      { name: 'Examples', path: '/case-studies' },
     ],
   });
 
@@ -68,7 +68,7 @@ export default function CaseStudies() {
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-3 text-xs text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Home</Link>
           <span className="mx-2">/</span>
-          <span className="text-foreground">Case Studies</span>
+          <span className="text-foreground">Examples</span>
         </div>
       </nav>
 
@@ -78,10 +78,10 @@ export default function CaseStudies() {
         <div className="relative mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8" style={{ zIndex: 10 }}>
           <Reveal>
             <Badge variant="outline" className="mb-4 border-[hsl(var(--accent-purple))]/30">
-              Case Studies
+              Examples
             </Badge>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight mb-6 max-w-3xl">
-              AI Automation Case Studies
+              AI Automation Examples
             </h1>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-3xl">
               The following are representative engagement patterns Drag AI delivers. Client names,
@@ -153,16 +153,6 @@ export default function CaseStudies() {
                           </Badge>
                         ))}
                       </div>
-                    </div>
-
-                    <div className="pt-4 border-t">
-                      <p className="font-mono text-[10px] tracking-wider uppercase text-foreground/60 mb-1">
-                        Results
-                      </p>
-                      <p className="text-sm text-muted-foreground leading-relaxed italic">
-                        Results depend on workflow complexity and deployment scope. Discussed in
-                        detail under NDA on your strategy call.
-                      </p>
                     </div>
                   </Card>
                 </Reveal>

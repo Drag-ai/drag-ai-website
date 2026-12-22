@@ -18,7 +18,7 @@ const article = {
   ],
   faqs: [],
   internalLinks: [
-    { to: '/case-studies', label: 'Case Studies' },
+    { to: '/case-studies', label: 'Examples' },
     { to: '/services', label: 'Services Overview' },
     { to: '/resources', label: 'Back to Resources' },
   ],

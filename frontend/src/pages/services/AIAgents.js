@@ -66,7 +66,7 @@ const service = {
     { to: '/services/rag-systems', label: 'RAG Systems' },
     { to: '/services/ai-chatbots', label: 'AI Chatbots' },
     { to: '/services/voice-ai', label: 'Voice AI' },
-    { to: '/case-studies', label: 'Case Studies' },
+    { to: '/case-studies', label: 'Examples' },
   ],
   seo: {
     title: 'Custom AI Agent Development Company | Drag AI',
