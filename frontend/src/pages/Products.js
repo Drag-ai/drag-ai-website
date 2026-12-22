@@ -4,7 +4,7 @@ import { Button } from '../components/ui/button';
 import { NeuralBackground } from '../components/NeuralBackground';
 import { Reveal } from '../components/Reveal';
 import { useSEO } from '../hooks/useSEO';
-import { productDetails } from '../components/products/ProductShared';
+import { productDetails, SHOW_PRICES } from '../components/products/ProductShared';
 
 const productCards = [
   { product: productDetails.voice, Icon: PhoneCall, route: '/products/voice', monthlyPrice: '$99/month', annualPrice: '$990/year', demo: 'Live phone demo requires a temporary access code.' },
@@ -45,7 +45,7 @@ export default function Products() {
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
               <ul className="mt-5 grid gap-2 sm:grid-cols-2">{product.useCases.map((item) => <li key={item} className="flex items-center gap-2 text-sm"><Check className="h-4 w-4 shrink-0 text-[hsl(var(--accent-purple))]" />{item}</li>)}</ul>
               <div className="mt-6 rounded-xl bg-muted/50 p-4">
-                <p className="text-sm font-semibold">{monthlyPrice} <span className="px-1 text-muted-foreground">·</span> {annualPrice}</p>
+                <p className="text-sm font-semibold">{SHOW_PRICES ? <>{monthlyPrice} <span className="px-1 text-muted-foreground">·</span> {annualPrice}</> : 'Monthly and annual plans, quoted on request'}</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Platform fee. Variable AI usage is separate; phone charges also apply to Drag Voice.</p>
                 <p className="mt-2 text-xs font-medium text-foreground/75">{demo}</p>
               </div>

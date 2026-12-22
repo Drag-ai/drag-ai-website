@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '../ui/button';
 
+// Set to true to show the pilot platform fee amounts again.
+export const SHOW_PRICES = false;
+
 export const productDetails = {
   voice: {
     id: 'voice',
@@ -39,14 +42,16 @@ export const productDetails = {
 export function ProductPricing({ product }) {
   const plans = [
     {
-      key: 'monthly', title: 'Monthly', price: product.monthly, cadence: 'per month',
+      key: 'monthly', title: 'Monthly', price: SHOW_PRICES ? product.monthly : 'Request a quote', cadence: SHOW_PRICES ? 'per month' : '',
       detail: 'Platform fee, billed monthly.',
       href: `/contact?product=${product.id}&plan=monthly#ai-discovery-call`,
       label: 'Request monthly pilot',
     },
     {
-      key: 'annual', title: 'Annual', price: product.annual, cadence: 'per year',
-      detail: `Billed annually. Equivalent to ${product.id === 'voice' ? '$82.50' : '$24.17'} per month (two months free compared with monthly billing).`,
+      key: 'annual', title: 'Annual', price: SHOW_PRICES ? product.annual : 'Request a quote', cadence: SHOW_PRICES ? 'per year' : '',
+      detail: SHOW_PRICES
+        ? `Billed annually. Equivalent to ${product.id === 'voice' ? '$82.50' : '$24.17'} per month (two months free compared with monthly billing).`
+        : 'Platform fee, billed annually, with two months free compared with monthly billing.',
       href: `/contact?product=${product.id}&plan=annual#ai-discovery-call`,
       label: 'Request annual pilot',
     },
